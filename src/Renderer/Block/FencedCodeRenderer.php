@@ -35,6 +35,20 @@ final class FencedCodeRenderer implements NodeRendererInterface
         $delimiter = str_repeat($node->getChar(), $node->getLength());
         $offset = str_repeat(' ', $node->getOffset());
 
+        if ($content === '') {
+            return <<<TXT
+            {$offset}{$delimiter}{$language}
+            {$offset}{$delimiter}
+            TXT;
+        }
+
+        // A parsed literal ends with a newline, and the closing fence below
+        // starts on a new line too. Drop the literal's own newline, or every
+        // render adds a blank line at the end of the block.
+        if (str_ends_with($content, "\n")) {
+            $content = substr($content, 0, -1);
+        }
+
         return <<<TXT
         {$offset}{$delimiter}{$language}
         {$offset}{$content}
