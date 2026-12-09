@@ -5,9 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/stefanzweifel/commonmark-markdown-renderer/compare/v1.7.1...HEAD)
+## [Unreleased](https://github.com/stefanzweifel/commonmark-markdown-renderer/compare/v1.7.2...HEAD)
 
 <!-- New Release notes will be placed here automatically -->
+## [v1.7.2](https://github.com/stefanzweifel/commonmark-markdown-renderer/compare/v1.7.1...v1.7.2) - 2026-12-09
+
+#### Security
+
+- Escape titles, destinations, text and code spans when rendering Markdown, so escaped or quoted content no longer comes back as live links or raw HTML ([GHSA-4hx8-r874-2w9h](https://github.com/stefanzweifel/commonmark-markdown-renderer/security/advisories/GHSA-4hx8-r874-2w9h)). Thanks [@iefken](https://github.com/iefken) for reporting and fixing this.
+
+### Fixed
+
+- Fix extra blank line at the end of fenced code blocks ([#27](https://github.com/stefanzweifel/commonmark-markdown-renderer/pull/27))
+
 ## [v1.7.1](https://github.com/stefanzweifel/commonmark-markdown-renderer/compare/v1.7.0...v1.7.1) - 2026-11-03
 
 ### Fixed
