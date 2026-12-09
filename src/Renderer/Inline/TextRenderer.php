@@ -22,6 +22,17 @@ final class TextRenderer implements NodeRendererInterface
     {
         Text::assertInstanceOf($node);
 
-        return $node->getLiteral();
+        // A text literal is plain text: escape the characters that would start a link, an
+        // image, a code span, raw HTML or an autolink when the output is parsed again
+        // (for example text that was written as \[ or &lt; in the input). "~" is escaped
+        // because a line starting with "~~~" opens a fenced code block.
+        return \strtr($node->getLiteral(), [
+            '\\' => '\\\\',
+            '`' => '\\`',
+            '~' => '\\~',
+            '[' => '\\[',
+            ']' => '\\]',
+            '<' => '\\<',
+        ]);
     }
 }

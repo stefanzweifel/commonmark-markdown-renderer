@@ -17,6 +17,13 @@ final class BlockQuoteRenderer implements NodeRendererInterface
 
         $content = $childRenderer->renderNodes($node->children());
 
-        return "> {$content}";
+        // Prefix every line. With only the first line prefixed, the other lines of a fenced or
+        // indented code block fall out of the quote and are parsed as Markdown again.
+        $lines = [];
+        foreach (\explode("\n", $content) as $line) {
+            $lines[] = $line === '' ? '>' : "> {$line}";
+        }
+
+        return \implode("\n", $lines);
     }
 }

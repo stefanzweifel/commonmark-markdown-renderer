@@ -24,6 +24,31 @@ final class CodeRenderer implements NodeRendererInterface
 
         $content = $node->getLiteral();
 
-        return "`$content`";
+        // The original delimiter is not kept on the node. Use a backtick run longer than any
+        // run inside the content, so a backtick in the content cannot close the span early.
+        $delimiter = \str_repeat('`', self::longestBacktickRun($content) + 1);
+
+        // CommonMark strips one space from each side of a span that starts and ends with a
+        // space. Pad the content when it starts or ends with a backtick (it would merge with
+        // the delimiter) or with spaces on both sides (they would be stripped on the next parse).
+        $touchesBacktick = \str_starts_with($content, '`') || \str_ends_with($content, '`');
+        $wrappedInSpaces = \str_starts_with($content, ' ') && \str_ends_with($content, ' ') && \trim($content, ' ') !== '';
+        if ($touchesBacktick || $wrappedInSpaces) {
+            $content = " {$content} ";
+        }
+
+        return $delimiter . $content . $delimiter;
+    }
+
+    private static function longestBacktickRun(string $content): int
+    {
+        $longest = 0;
+        if (\preg_match_all('/`+/', $content, $matches) > 0) {
+            foreach ($matches[0] as $run) {
+                $longest = \max($longest, \strlen($run));
+            }
+        }
+
+        return $longest;
     }
 }

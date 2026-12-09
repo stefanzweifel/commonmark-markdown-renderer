@@ -49,6 +49,18 @@ final class LinkRendererTest extends TestCase
         $this->assertEquals('[::children::]()', $result);
     }
 
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function it_escapes_double_quotes_and_backslashes_in_the_title(): void
+    {
+        $inline = new Link('http://example.com/foo.html', '::label::', 'say "hi" \o/');
+        $fakeRenderer = new FakeChildNodeRenderer();
+        $fakeRenderer->pretendChildrenExist();
+
+        $result = $this->renderer->render($inline, $fakeRenderer);
+
+        $this->assertEquals('[::children::](http://example.com/foo.html "say \"hi\" \\\\o/")', $result);
+    }
+
     /**
      * @param array<string, mixed> $values
      */

@@ -38,16 +38,45 @@ final class ImageRenderer implements NodeRendererInterface, ConfigurationAwareIn
         }
 
         $alt = $childRenderer->renderNodes($node->children());
-        $alt = \preg_replace('/\<[^>]*alt="([^"]*)"[^>]*\>/', '$1', $alt);
-        $attrs['alt'] = \preg_replace('/\<[^>]*\>/', '', $alt ?? '');
+        // Remove HTML tags from the alt text, but not text that TextRenderer escaped as "\<".
+        $alt = \preg_replace('/(?<!\\\\)\<[^>]*alt="([^"]*)"[^>]*\>/', '$1', $alt);
+        $attrs['alt'] = \preg_replace('/(?<!\\\\)\<[^>]*\>/', '', $alt ?? '');
+
+        $destination = self::escapeDestination($attrs['src']);
 
         if (($title = $node->getTitle()) !== null) {
-            $attrs['title'] = $title;
+            $attrs['title'] = self::escapeTitle($title);
+            // An empty destination followed by a title must be written as "<>", or the title
+            // is read as the destination (or the image does not parse at all).
+            $destination = $destination === '' ? '<>' : $destination;
 
-            return "![{$attrs['alt']}]({$attrs['src']} \"{$title}\")";
+            return "![{$attrs['alt']}]({$destination} \"{$attrs['title']}\")";
         }
 
-        return "![{$attrs['alt']}]({$attrs['src']})";
+        return "![{$attrs['alt']}]({$destination})";
+    }
+
+    /**
+     * Escape a destination so it parses back as the same destination. A ")" would otherwise
+     * end the image early and leave the rest (including the title) as plain Markdown.
+     */
+    private static function escapeDestination(string $url): string
+    {
+        // Spaces and angle brackets are only allowed in the <...> form; line endings in neither.
+        if (\preg_match('/[\s<>]/', $url) === 1) {
+            return '<' . \strtr($url, ['\\' => '\\\\', '<' => '\\<', '>' => '\\>', "\n" => '%0A', "\r" => '%0D']) . '>';
+        }
+
+        return \strtr($url, ['\\' => '\\\\', '(' => '\\(', ')' => '\\)']);
+    }
+
+    /**
+     * Escape a title for the double-quoted title form, so a quote or a trailing backslash
+     * in the title cannot end it early.
+     */
+    private static function escapeTitle(string $title): string
+    {
+        return \strtr($title, ['\\' => '\\\\', '"' => '\\"']);
     }
 
     public function setConfiguration(ConfigurationInterface $configuration): void
